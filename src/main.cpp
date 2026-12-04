@@ -1,13 +1,18 @@
 #include <Arduino.h>
+#include <ChainableLED.h>
 
-constexpr uint8_t DISTANCE_PIN = 4;
-constexpr uint8_t LED_PIN = 8;
-constexpr unsigned int DISTANCE_THRESHOLD_CM = 20;
+constexpr uint8_t DISTANCE_PIN = 8;
+constexpr uint8_t RGB_CLOCK_PIN = 5;
+constexpr uint8_t RGB_DATA_PIN = 6;
+constexpr byte NUM_LEDS = 5;
+constexpr unsigned int MIN_COLOR_DISTANCE_CM = 2;
+constexpr unsigned int MAX_COLOR_DISTANCE_CM = 30;
 constexpr unsigned long ECHO_TIMEOUT_US = 30000UL;
+
+ChainableLED leds(RGB_CLOCK_PIN, RGB_DATA_PIN, NUM_LEDS);
 
 void setup()
 {
-  pinMode(LED_PIN, OUTPUT);
   Serial.begin(9600);
 }
 
@@ -26,17 +31,33 @@ void loop()
 
   if (echoTime == 0)
   {
-    digitalWrite(LED_PIN, LOW);
+    for (byte i = 0; i < NUM_LEDS; i++)
+    {
+      leds.setColorRGB(i, 0, 0, 0);
+    }
     Serial.println("No echo");
   }
   else
   {
     const unsigned long distanceCm = echoTime / 58UL;
-    const bool objectIsNear = distanceCm < DISTANCE_THRESHOLD_CM;
-    digitalWrite(LED_PIN, objectIsNear ? HIGH : LOW);
+    const float colorPosition =
+        distanceCm <= MIN_COLOR_DISTANCE_CM
+            ? 0.0f
+            : distanceCm >= MAX_COLOR_DISTANCE_CM
+                  ? 1.0f
+                  : static_cast<float>(distanceCm - MIN_COLOR_DISTANCE_CM) /
+                        (MAX_COLOR_DISTANCE_CM - MIN_COLOR_DISTANCE_CM);
+    const float hue = colorPosition / 3.0f;
+
+    for (byte i = 0; i < NUM_LEDS; i++)
+    {
+      leds.setColorHSB(i, hue, 1.0f, 0.5f);
+    }
+
     Serial.print("Distance: ");
     Serial.print(distanceCm);
-    Serial.println(" cm");
+    Serial.print(" cm, hue: ");
+    Serial.println(hue);
   }
 
   delay(60);

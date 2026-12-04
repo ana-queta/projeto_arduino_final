@@ -54,12 +54,13 @@
 
 | Pino do Arduino | Ligado a |
 |-----------------|----------|
-| D4 | Grove Ultrasonic Ranger ligado à porta D4 do Grove Base Shield |
-| D8 | LED com resistência de 220-330 Ω em série |
+| D8 | Grove Ultrasonic Ranger ligado à porta D8 do Grove Base Shield |
+| D5 / D6 | Grove Chainable RGB LED (clock D5, data D6) ligado à porta D5 |
 | 5V / GND | Alimentação do Grove Base Shield e massa comum com o LED |
 
-O sketch lê a distância continuamente e acende o LED quando um objeto está a
-menos de 20 cm. A entrada do microfone do computador não é usada nesta versão.
+O sketch lê a distância continuamente e muda a cor do RGB: vermelho a 2 cm,
+verde a 30 cm ou mais, com transição gradual entre os dois. Sem eco, os LEDs
+apagam-se. A entrada do microfone do computador não é usada nesta versão.
 
 ## d) MCU + Algoritmo
 
