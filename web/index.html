@@ -1,121 +1,42 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#090b0d">
-    <title>Campo de Escuta</title>
+    <meta name="theme-color" content="#030405">
+    <title>Listening Field</title>
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
   </head>
   <body>
-    <div class="page-shell">
-      <header class="topbar">
-        <a class="brand" href="./" aria-label="Campo de Escuta, início">
-          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>
-            <span class="brand-name">CAMPO DE ESCUTA</span>
-            <span class="brand-subtitle">som · presença · proximidade</span>
-          </span>
-        </a>
-        <div class="connection-state">
-          <span class="status-light" id="serialStatusLight" aria-hidden="true"></span>
-          <span id="serialHeaderStatus">ARDUINO DESCONECTADO</span>
+    <main class="app-shell">
+      <section class="heart-stage" aria-label="Microphone visualization">
+        <canvas id="soundCanvas" aria-hidden="true"></canvas>
+        <div class="microphone-graphic" id="microphoneGraphic" aria-hidden="true">
+          <svg viewBox="0 0 32 40" focusable="false">
+            <rect x="11" y="3" width="10" height="21" rx="5"></rect>
+            <path d="M6.5 18v1.5a9.5 9.5 0 0 0 19 0V18M16 29v7M11 36h10"></path>
+          </svg>
         </div>
-      </header>
+      </section>
 
-      <main class="dashboard">
-        <section class="visual-panel" aria-label="Visualização do som">
-          <div class="visual-panel-heading">
-            <span class="eyebrow">01 / CAMPO SONORO</span>
-            <span class="live-state" id="soundState"><span></span> EM SILÊNCIO</span>
-          </div>
-          <div class="visual-frame">
-            <canvas id="soundCanvas" aria-hidden="true"></canvas>
-            <div class="visual-center-label">
-              <span class="center-orbit" aria-hidden="true"></span>
-              <span>escuta<br>ativa</span>
-            </div>
-            <div class="canvas-coordinates" aria-hidden="true">
-              <span>MIC / 01</span>
-              <span id="canvasAmplitude">0%</span>
-            </div>
-          </div>
-          <div class="visual-footer">
-            <span><i class="legend-dot sound-dot"></i> AMPLITUDE DO MICROFONE</span>
-            <span><i class="legend-dot distance-dot"></i> DISTÂNCIA DO SENSOR</span>
-          </div>
-        </section>
+      <nav class="controls" aria-label="Controls">
+        <button class="control-button" id="microphoneButton" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+            <path d="M5.5 11v1a6.5 6.5 0 0 0 13 0v-1M12 19v3M9 22h6"></path>
+          </svg>
+          <span class="button-label">Start microphone</span>
+        </button>
+        <button class="control-button" id="serialButton" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3v12m0-12L9 6m3-3 3 3M5 11v4a7 7 0 0 0 14 0v-4M12 15v6m-3 0h6"></path>
+          </svg>
+          <span class="button-label">Connect Arduino</span>
+        </button>
+      </nav>
 
-        <aside class="control-panel">
-          <section class="panel-section microphone-section">
-            <div class="section-heading">
-              <span class="eyebrow">ENTRADA DE ÁUDIO</span>
-              <span class="section-index">A</span>
-            </div>
-            <button class="primary-button" id="microphoneButton" type="button">
-              <span class="button-indicator" aria-hidden="true"></span>
-              Iniciar microfone
-            </button>
-            <p class="status-copy" id="microphoneStatus" role="status">
-              Ative o microfone para iniciar a escuta.
-            </p>
-          </section>
-
-          <section class="panel-section distance-section">
-            <div class="section-heading">
-              <span class="eyebrow">DISTÂNCIA / RGB</span>
-              <span class="section-index">B</span>
-            </div>
-            <div class="distance-row">
-              <div>
-                <div class="distance-value" id="distanceValue">Sem dados seriais</div>
-                <div class="distance-caption" id="distanceCaption">Ligue o Arduino para receber medições</div>
-              </div>
-              <button class="secondary-button" id="serialButton" type="button">Ligar Arduino</button>
-            </div>
-            <div class="meter-label-row">
-              <span class="field-label">Proximidade</span>
-              <span class="meter-reading" id="proximityReading">—</span>
-            </div>
-            <div class="meter-track" role="meter" aria-label="Proximidade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <span class="meter-fill proximity-fill" id="proximityFill"></span>
-            </div>
-            <div class="meter-scale"><span>LONGE</span><span>PERTO</span></div>
-            <div class="rgb-readout">
-              <span class="rgb-swatch" id="rgbSwatch" aria-hidden="true"></span>
-              <span>Cor prevista no Grove RGB</span>
-              <strong id="rgbColorName">À espera do sensor</strong>
-            </div>
-            <p class="status-copy compact-status" id="serialStatus" role="status">
-              Sem dados seriais. Use Chrome ou Edge em localhost para ligar.
-            </p>
-          </section>
-
-          <section class="panel-section amplitude-section">
-            <div class="section-heading">
-              <span class="eyebrow">AMPLITUDE DO MICROFONE</span>
-              <span class="section-index">C</span>
-            </div>
-            <div class="meter-track audio-track" role="meter" aria-label="Amplitude do microfone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <span class="meter-fill audio-fill" id="amplitudeFill"></span>
-            </div>
-            <div class="meter-label-row audio-reading-row">
-              <span class="field-label">Nível de entrada</span>
-              <span class="meter-reading" id="amplitudeReading">0%</span>
-            </div>
-            <div class="sensitivity-row">
-              <label class="field-label" for="sensitivity">Sensibilidade ao som</label>
-              <span class="meter-reading" id="sensitivityValue">2,2%</span>
-            </div>
-            <input id="sensitivity" type="range" min="5" max="80" value="22" aria-label="Sensibilidade ao som">
-          </section>
-
-          <p class="privacy-note">
-            O microfone controla a visualização de amplitude. O Arduino continua a controlar a cor RGB pela distância.
-          </p>
-        </aside>
-      </main>
-    </div>
+      <div class="visually-hidden" id="appStatus" role="status" aria-live="polite"></div>
+    </main>
   </body>
 </html>

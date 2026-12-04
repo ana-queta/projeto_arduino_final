@@ -57,7 +57,7 @@ void loop()
     Serial.print("Distance: ");
     Serial.print(distanceCm);
     Serial.print(" cm, hue: ");
-    Serial.println(hue);
+    Serial.println(hue, 4);
   }
 
   delay(60);
