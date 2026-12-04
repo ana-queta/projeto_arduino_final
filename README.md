@@ -46,6 +46,14 @@
 - **Sketch p5.js:** [link para o repositório]
 - **GitHub Pages:** [link para a página]
 
+### Interface web
+
+A interface em [`web/index.html`](web/index.html) mostra a amplitude do microfone,
+a transcrição e as medições recebidas do Arduino. Abra-a com a extensão Live Server
+do VS Code em `localhost`; use Chrome ou Edge para ligar à porta série. Feche o
+Serial Monitor antes de ligar o navegador. O Arduino mantém a relação distância-cor
+do RGB; o microfone controla a visualização e a transcrição na página.
+
 ## Esquema do circuito
 
 [Esquema desenhado (Tinkercad, Fritzing ou à mão) e/ou fotografia legível da montagem. Indicar os pinos usados.]
@@ -60,7 +68,7 @@
 
 O sketch lê a distância continuamente e muda a cor do RGB: vermelho a 2 cm,
 verde a 30 cm ou mais, com transição gradual entre os dois. Sem eco, os LEDs
-apagam-se. A entrada do microfone do computador não é usada nesta versão.
+apagam-se.
 
 ## d) MCU + Algoritmo
 

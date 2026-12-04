@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090b0d">
+    <title>Campo de Escuta</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Campo de Escuta, início">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>
+            <span class="brand-name">CAMPO DE ESCUTA</span>
+            <span class="brand-subtitle">som · presença · proximidade</span>
+          </span>
+        </a>
+        <div class="connection-state">
+          <span class="status-light" id="serialStatusLight" aria-hidden="true"></span>
+          <span id="serialHeaderStatus">ARDUINO DESCONECTADO</span>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="visual-panel" aria-label="Visualização do som">
+          <div class="visual-panel-heading">
+            <span class="eyebrow">01 / CAMPO SONORO</span>
+            <span class="live-state" id="soundState"><span></span> EM SILÊNCIO</span>
+          </div>
+          <div class="visual-frame">
+            <canvas id="soundCanvas" aria-hidden="true"></canvas>
+            <div class="visual-center-label">
+              <span class="center-orbit" aria-hidden="true"></span>
+              <span>escuta<br>ativa</span>
+            </div>
+            <div class="canvas-coordinates" aria-hidden="true">
+              <span>MIC / 01</span>
+              <span id="canvasAmplitude">0%</span>
+            </div>
+          </div>
+          <div class="visual-footer">
+            <span><i class="legend-dot sound-dot"></i> AMPLITUDE DO MICROFONE</span>
+            <span><i class="legend-dot distance-dot"></i> DISTÂNCIA DO SENSOR</span>
+          </div>
+        </section>
+
+        <aside class="control-panel">
+          <section class="panel-section microphone-section">
+            <div class="section-heading">
+              <span class="eyebrow">ENTRADA DE ÁUDIO</span>
+              <span class="section-index">A</span>
+            </div>
+            <button class="primary-button" id="microphoneButton" type="button">
+              <span class="button-indicator" aria-hidden="true"></span>
+              Iniciar microfone
+            </button>
+            <label class="field-label" for="languageSelect">Reconhecimento de fala</label>
+            <select id="languageSelect">
+              <option value="pt-PT">Português (Portugal)</option>
+              <option value="pt-BR">Português (Brasil)</option>
+              <option value="en-US">English (United States)</option>
+              <option value="es-ES">Español</option>
+            </select>
+            <p class="status-copy" id="microphoneStatus" role="status">
+              Ative o microfone para iniciar a escuta.
+            </p>
+          </section>
+
+          <section class="panel-section distance-section">
+            <div class="section-heading">
+              <span class="eyebrow">DISTÂNCIA / RGB</span>
+              <span class="section-index">B</span>
+            </div>
+            <div class="distance-row">
+              <div>
+                <div class="distance-value" id="distanceValue">Sem dados seriais</div>
+                <div class="distance-caption" id="distanceCaption">Ligue o Arduino para receber medições</div>
+              </div>
+              <button class="secondary-button" id="serialButton" type="button">Ligar Arduino</button>
+            </div>
+            <div class="meter-label-row">
+              <span class="field-label">Proximidade</span>
+              <span class="meter-reading" id="proximityReading">—</span>
+            </div>
+            <div class="meter-track" role="meter" aria-label="Proximidade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="meter-fill proximity-fill" id="proximityFill"></span>
+            </div>
+            <div class="meter-scale"><span>LONGE</span><span>PERTO</span></div>
+            <div class="rgb-readout">
+              <span class="rgb-swatch" id="rgbSwatch" aria-hidden="true"></span>
+              <span>Cor prevista no Grove RGB</span>
+              <strong id="rgbColorName">À espera do sensor</strong>
+            </div>
+            <p class="status-copy compact-status" id="serialStatus" role="status">
+              Sem dados seriais. Use Chrome ou Edge em localhost para ligar.
+            </p>
+          </section>
+
+          <section class="panel-section amplitude-section">
+            <div class="section-heading">
+              <span class="eyebrow">AMPLITUDE DO MICROFONE</span>
+              <span class="meter-reading" id="amplitudeReading">0%</span>
+            </div>
+            <div class="meter-track audio-track" role="meter" aria-label="Amplitude do microfone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="meter-fill audio-fill" id="amplitudeFill"></span>
+            </div>
+            <div class="sensitivity-row">
+              <label class="field-label" for="sensitivity">Sensibilidade ao som</label>
+              <span class="meter-reading" id="sensitivityValue">2,2%</span>
+            </div>
+            <input id="sensitivity" type="range" min="5" max="80" value="22" aria-label="Sensibilidade ao som">
+          </section>
+
+          <section class="panel-section vocabulary-section">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">VOCABULÁRIO ATIVO</span>
+                <p class="section-note">Guardado neste navegador</p>
+              </div>
+              <span class="section-index">C</span>
+            </div>
+            <ul class="vocabulary-list" id="vocabularyList" aria-label="Palavras ativas"></ul>
+            <form class="add-word-form" id="addWordForm">
+              <label class="visually-hidden" for="newWord">Adicionar uma palavra</label>
+              <input id="newWord" type="text" maxlength="32" placeholder="Adicionar uma palavra" autocomplete="off">
+              <button class="secondary-button" type="submit">Adicionar</button>
+            </form>
+            <p class="form-message" id="vocabularyMessage" role="status"></p>
+          </section>
+
+          <section class="panel-section transcript-section">
+            <div class="section-heading">
+              <span class="eyebrow">TRANSCRIÇÃO AO VIVO</span>
+              <span class="section-index">D</span>
+            </div>
+            <div class="transcript-box" id="transcript" aria-live="polite">
+              A transcrição aparecerá aqui quando falar.
+            </div>
+            <div class="recognized-heading">
+              <span class="eyebrow">PALAVRAS RECONHECIDAS</span>
+              <button class="text-button" id="clearRecognized" type="button">Limpar</button>
+            </div>
+            <ul class="recognized-list" id="recognizedList" aria-live="polite">
+              <li class="empty-list-item">Ainda não foi reconhecida nenhuma palavra.</li>
+            </ul>
+          </section>
+          <p class="privacy-note">
+            O microfone alimenta esta página. O Arduino continua a controlar a cor RGB pela distância.
+          </p>
+        </aside>
+      </main>
+    </div>
+  </body>
+</html>
