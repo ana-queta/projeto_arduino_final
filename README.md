@@ -54,9 +54,12 @@
 
 | Pino do Arduino | Ligado a |
 |-----------------|----------|
-| [A0] | [sinal do LDR] |
-| [13] | [LED] |
-| 5V / GND | [alimentação] |
+| D4 | Grove Ultrasonic Ranger ligado à porta D4 do Grove Base Shield |
+| D8 | LED com resistência de 220-330 Ω em série |
+| 5V / GND | Alimentação do Grove Base Shield e massa comum com o LED |
+
+O sketch lê a distância continuamente e acende o LED quando um objeto está a
+menos de 20 cm. A entrada do microfone do computador não é usada nesta versão.
 
 ## d) MCU + Algoritmo
 

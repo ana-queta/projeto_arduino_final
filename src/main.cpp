@@ -1,107 +1,43 @@
-/*
- * Basic Arduino Template - Blink
- * ------------------------------
- * Blinks an LED connected to pin 13, once per second.
- *
- * Wiring: plug the LED straight into the top header of the UNO.
- *   - long leg  (+, anode)   -> pin 13
- *   - short leg (-, cathode) -> GND (right next to pin 13)
- *   (a 220 ohm resistor in series is the safer habit for LEDs)
- * The UNO's built-in "L" LED is also on pin 13, so it blinks too.
- *
- *              _____
- *             /     \
- *             | LED |
- *             |_____|
- *              |   |
- *          (-) |   | (+)
- *       short  |   |  long leg
- *   +----------|---|--------------------------------+
- *   |  AREF  GND  13   12   11   10    9    8      |
- *   |                                               |
- *   |  [USB]          ARDUINO UNO                   |
- *   |                                               |
- *   |  [PWR]                                        |
- *   +-----------------------------------------------+
- *
- * Every Arduino sketch has two required functions:
- *   setup() -> runs ONCE when the board powers on or is reset
- *   loop()  -> runs AGAIN AND AGAIN, forever, after setup() finishes
- *
- * In PlatformIO (unlike the Arduino IDE) we must include Arduino.h
- * ourselves. It gives us pinMode(), digitalWrite(), delay(), etc.
- */
 #include <Arduino.h>
 
-// ---------------------------------------------------------------------------
-// Global variables
-// Declared OUTSIDE any function, so setup(), loop() and any other
-// function can use them. Their values are kept between loop() runs.
-// ---------------------------------------------------------------------------
+constexpr uint8_t DISTANCE_PIN = 4;
+constexpr uint8_t LED_PIN = 8;
+constexpr unsigned int DISTANCE_THRESHOLD_CM = 20;
+constexpr unsigned long ECHO_TIMEOUT_US = 30000UL;
 
-// The pin our LED is connected to. "const" means it can never change.
-const int ledPin = 13;
-
-// An "int" stores a whole number (no decimals), e.g. -3, 0, 500.
-// Here it holds how long the LED stays on/off, in milliseconds.
-int blinkDelay = 500;
-
-// A "bool" (boolean) stores only two values: true or false.
-// It remembers whether the LED should be on (true) or off (false).
-// We start with the LED off.
-bool ledIsOn = false;
-
-// ---------------------------------------------------------------------------
-// A dummy function
-// Functions let us give a name to a block of code and reuse it.
-//   void          -> this function does not return any value
-//   sayHello      -> the function's name
-//   ()            -> it takes no inputs (parameters)
-// It isn't needed for blinking - it's here to show how functions work.
-// ---------------------------------------------------------------------------
-void sayHello()
-{
-  Serial.println("Hello from sayHello()!");
-}
-
-// ---------------------------------------------------------------------------
-// setup(): runs once at the start
-// ---------------------------------------------------------------------------
 void setup()
 {
-  // Tell the board that ledPin is an OUTPUT (we send voltage out of it).
-  pinMode(ledPin, OUTPUT);
-
-  // Start serial communication at 9600 baud so we can print messages.
-  // Open the PlatformIO Serial Monitor to read them (speed must match:
-  // see monitor_speed in platformio.ini).
+  pinMode(LED_PIN, OUTPUT);
   Serial.begin(9600);
-
-  // Call (use) our dummy function.
-  sayHello();
 }
 
-// ---------------------------------------------------------------------------
-// loop(): runs forever
-// ---------------------------------------------------------------------------
 void loop()
 {
-  // Flip the boolean: "!" means NOT, so true becomes false and
-  // false becomes true. Each time loop() runs, the state swaps.
-  ledIsOn = !ledIsOn;
+  // Single-I/O ultrasonic sensors use the same pin for trigger and echo.
+  pinMode(DISTANCE_PIN, OUTPUT);
+  digitalWrite(DISTANCE_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(DISTANCE_PIN, HIGH);
+  delayMicroseconds(12);
+  digitalWrite(DISTANCE_PIN, LOW);
 
-  // Use the boolean to decide what to do.
-  if (ledIsOn)
+  pinMode(DISTANCE_PIN, INPUT);
+  const unsigned long echoTime = pulseIn(DISTANCE_PIN, HIGH, ECHO_TIMEOUT_US);
+
+  if (echoTime == 0)
   {
-    digitalWrite(ledPin, HIGH); // HIGH = 5V on the pin -> LED on
-    Serial.println("LED is ON");
+    digitalWrite(LED_PIN, LOW);
+    Serial.println("No echo");
   }
   else
   {
-    digitalWrite(ledPin, LOW); // LOW = 0V on the pin -> LED off
-    Serial.println("LED is OFF");
+    const unsigned long distanceCm = echoTime / 58UL;
+    const bool objectIsNear = distanceCm < DISTANCE_THRESHOLD_CM;
+    digitalWrite(LED_PIN, objectIsNear ? HIGH : LOW);
+    Serial.print("Distance: ");
+    Serial.print(distanceCm);
+    Serial.println(" cm");
   }
 
-  // Wait blinkDelay milliseconds before loop() runs again.
-  delay(blinkDelay);
+  delay(60);
 }
