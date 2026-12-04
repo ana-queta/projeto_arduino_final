@@ -49,10 +49,10 @@
 ### Interface web
 
 A interface em [`web/index.html`](web/index.html) mostra a amplitude do microfone,
-a transcrição e as medições recebidas do Arduino. Abra-a com a extensão Live Server
+a amplitude do som e as medições recebidas do Arduino. Abra-a com a extensão Live Server
 do VS Code em `localhost`; use Chrome ou Edge para ligar à porta série. Feche o
 Serial Monitor antes de ligar o navegador. O Arduino mantém a relação distância-cor
-do RGB; o microfone controla a visualização e a transcrição na página.
+do RGB; o microfone controla apenas a visualização de amplitude na página.
 
 ## Esquema do circuito
 

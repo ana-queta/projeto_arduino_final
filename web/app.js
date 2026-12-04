@@ -1,12 +1,9 @@
 const DISTANCE_MIN_CM = 2;
 const DISTANCE_MAX_CM = 30;
-const VOCABULARY_KEY = "campo-de-escuta-vocabulary";
-const DEFAULT_VOCABULARY = ["olá", "adeus", "boa"];
 
 const elements = {
   microphoneButton: document.getElementById("microphoneButton"),
   microphoneStatus: document.getElementById("microphoneStatus"),
-  languageSelect: document.getElementById("languageSelect"),
   serialButton: document.getElementById("serialButton"),
   serialStatus: document.getElementById("serialStatus"),
   serialHeaderStatus: document.getElementById("serialHeaderStatus"),
@@ -21,27 +18,15 @@ const elements = {
   amplitudeReading: document.getElementById("amplitudeReading"),
   sensitivity: document.getElementById("sensitivity"),
   sensitivityValue: document.getElementById("sensitivityValue"),
-  vocabularyList: document.getElementById("vocabularyList"),
-  addWordForm: document.getElementById("addWordForm"),
-  newWord: document.getElementById("newWord"),
-  vocabularyMessage: document.getElementById("vocabularyMessage"),
-  transcript: document.getElementById("transcript"),
-  recognizedList: document.getElementById("recognizedList"),
-  clearRecognized: document.getElementById("clearRecognized"),
   soundState: document.getElementById("soundState"),
   canvasAmplitude: document.getElementById("canvasAmplitude"),
   soundCanvas: document.getElementById("soundCanvas")
 };
 
-let vocabulary = loadVocabulary();
-let recognizedWords = [];
-let transcriptParts = [];
-let interimTranscript = "";
 let microphoneStream = null;
 let audioContext = null;
 let audioAnalyser = null;
 let audioSamples = null;
-let speechRecognition = null;
 let microphoneActive = false;
 let audioLevel = 0;
 let soundAboveThreshold = false;
@@ -49,106 +34,17 @@ let lastSoundEvent = 0;
 let soundActiveUntil = 0;
 let serialPort = null;
 let serialReader = null;
-let currentDistance = null;
+let currentLedHue = null;
 let canvasContext = null;
 let canvasWidth = 0;
 let canvasHeight = 0;
 let particles = [];
 
-function loadVocabulary() {
-  try {
-    const saved = localStorage.getItem(VOCABULARY_KEY);
-    if (saved === null) return [...DEFAULT_VOCABULARY];
-
-    const parsed = JSON.parse(saved);
-    if (!Array.isArray(parsed) || !parsed.every((word) => typeof word === "string")) {
-      throw new TypeError("O vocabulário guardado não tem um formato válido.");
-    }
-
-    return parsed.map((word) => word.trim()).filter(Boolean);
-  } catch (error) {
-    elements.vocabularyMessage.textContent = `Não foi possível carregar o vocabulário: ${error.message}`;
-    return [...DEFAULT_VOCABULARY];
-  }
-}
-
-function saveVocabulary() {
-  try {
-    localStorage.setItem(VOCABULARY_KEY, JSON.stringify(vocabulary));
-    elements.vocabularyMessage.textContent = "";
-  } catch (error) {
-    elements.vocabularyMessage.textContent = `Não foi possível guardar as alterações: ${error.message}`;
-  }
-}
-
-function normalizeWord(value) {
-  return value
-    .toLocaleLowerCase(elements.languageSelect.value)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^\p{L}\p{N}]/gu, "");
-}
-
-function renderVocabulary() {
-  elements.vocabularyList.replaceChildren();
-
-  if (vocabulary.length === 0) {
-    const empty = document.createElement("li");
-    empty.className = "empty-list-item";
-    empty.textContent = "Adicione palavras para as reconhecer.";
-    elements.vocabularyList.append(empty);
-    return;
-  }
-
-  vocabulary.forEach((word, index) => {
-    const item = document.createElement("li");
-    item.className = "vocabulary-chip";
-
-    const label = document.createElement("span");
-    label.textContent = word;
-
-    const removeButton = document.createElement("button");
-    removeButton.className = "remove-word";
-    removeButton.type = "button";
-    removeButton.textContent = "×";
-    removeButton.setAttribute("aria-label", `Remover ${word}`);
-    removeButton.addEventListener("click", () => {
-      vocabulary.splice(index, 1);
-      saveVocabulary();
-      renderVocabulary();
-    });
-
-    item.append(label, removeButton);
-    elements.vocabularyList.append(item);
-  });
-}
-
-function renderRecognizedWords() {
-  elements.recognizedList.replaceChildren();
-
-  if (recognizedWords.length === 0) {
-    const empty = document.createElement("li");
-    empty.className = "empty-list-item";
-    empty.textContent = "Ainda não foi reconhecida nenhuma palavra.";
-    elements.recognizedList.append(empty);
-    return;
-  }
-
-  recognizedWords.forEach(({ word, time }) => {
-    const item = document.createElement("li");
-    item.className = "recognized-chip";
-    item.append(document.createTextNode(word));
-
-    const timestamp = document.createElement("span");
-    timestamp.className = "recognized-time";
-    timestamp.textContent = time;
-    item.append(timestamp);
-    elements.recognizedList.append(item);
-  });
-}
-
 function setDistanceUnavailable(message) {
-  currentDistance = null;
+  currentLedHue = null;
+  document.documentElement.style.removeProperty("--led-color");
+  document.documentElement.style.removeProperty("--led-glow");
+  document.documentElement.style.removeProperty("--led-line");
   elements.distanceValue.textContent = "Sem dados seriais";
   elements.distanceCaption.textContent = message;
   elements.proximityFill.style.width = "0%";
@@ -177,13 +73,23 @@ function colorNameForHue(hue) {
 }
 
 function updateDistance(distanceCm, serialHue = null) {
-  currentDistance = distanceCm;
   const boundedDistance = Math.min(DISTANCE_MAX_CM, Math.max(DISTANCE_MIN_CM, distanceCm));
   const proximity = Math.round(
     ((DISTANCE_MAX_CM - boundedDistance) / (DISTANCE_MAX_CM - DISTANCE_MIN_CM)) * 100
   );
   const hue = serialHue === null ? distanceToHue(distanceCm) : serialHue;
-  const color = `hsl(${Math.round(hue * 360)}, 72%, 56%)`;
+  currentLedHue = hue;
+  const hueDegrees = Math.round(hue * 360);
+  const color = `hsl(${hueDegrees}, 72%, 56%)`;
+  document.documentElement.style.setProperty("--led-color", color);
+  document.documentElement.style.setProperty(
+    "--led-glow",
+    `hsla(${hueDegrees}, 72%, 56%, 0.55)`
+  );
+  document.documentElement.style.setProperty(
+    "--led-line",
+    `hsla(${hueDegrees}, 72%, 65%, 0.35)`
+  );
 
   elements.distanceValue.textContent = `${distanceCm.toFixed(0)} cm`;
   elements.distanceCaption.textContent = "Leitura recebida do Grove Ultrasonic Ranger";
@@ -307,79 +213,6 @@ async function disconnectArduino() {
   }
 }
 
-function createSpeechRecognition() {
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Recognition) {
-    elements.microphoneStatus.textContent =
-      "Microfone ativo; este navegador não suporta transcrição de fala.";
-    return null;
-  }
-
-  const recognition = new Recognition();
-  recognition.continuous = true;
-  recognition.interimResults = true;
-  recognition.lang = elements.languageSelect.value;
-
-  recognition.onresult = (event) => {
-    interimTranscript = "";
-    for (let index = event.resultIndex; index < event.results.length; index++) {
-      const result = event.results[index];
-      const text = result[0].transcript.trim();
-      if (result.isFinal && text) {
-        transcriptParts.push(text);
-        transcriptParts = transcriptParts.slice(-8);
-        recordVocabularyMatches(text);
-      } else if (text) {
-        interimTranscript += `${text} `;
-      }
-    }
-    renderTranscript();
-  };
-
-  recognition.onerror = (event) => {
-    if (event.error === "no-speech") return;
-    const messages = {
-      "not-allowed": "Permita o acesso ao microfone para usar a transcrição.",
-      "audio-capture": "Não foi encontrado um microfone disponível.",
-      network: "A transcrição de fala requer ligação à internet."
-    };
-    elements.microphoneStatus.textContent =
-      messages[event.error] || `Erro na transcrição: ${event.error}.`;
-  };
-
-  recognition.onend = () => {
-    if (!microphoneActive) return;
-    window.setTimeout(() => {
-      if (!microphoneActive) return;
-      try {
-        recognition.start();
-      } catch (error) {
-        if (error.name !== "InvalidStateError") {
-          elements.microphoneStatus.textContent = `Não foi possível retomar a transcrição: ${error.message}`;
-        }
-      }
-    }, 250);
-  };
-
-  return recognition;
-}
-
-function startRecognition() {
-  if (!speechRecognition) speechRecognition = createSpeechRecognition();
-  if (!speechRecognition) return;
-
-  speechRecognition.lang = elements.languageSelect.value;
-  try {
-    speechRecognition.start();
-    elements.microphoneStatus.textContent =
-      "Microfone ativo. Diga uma palavra do vocabulário e faça uma pausa.";
-  } catch (error) {
-    if (error.name !== "InvalidStateError") {
-      elements.microphoneStatus.textContent = `Não foi possível iniciar a transcrição: ${error.message}`;
-    }
-  }
-}
-
 async function startMicrophone() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     elements.microphoneStatus.textContent = "O acesso ao microfone requer uma página segura (localhost ou HTTPS).";
@@ -404,11 +237,8 @@ async function startMicrophone() {
     microphoneActive = true;
     elements.microphoneButton.textContent = "Parar microfone";
     elements.microphoneButton.classList.add("is-active");
-    startRecognition();
-    if (!speechRecognition) {
-      elements.microphoneStatus.textContent =
-        "Microfone ativo para visualização; transcrição indisponível neste navegador.";
-    }
+    elements.microphoneStatus.textContent =
+      "Microfone ativo. A amplitude do som está a ser visualizada.";
   } catch (error) {
     microphoneStream?.getTracks().forEach((track) => track.stop());
     microphoneStream = null;
@@ -422,18 +252,6 @@ async function startMicrophone() {
 
 async function stopMicrophone() {
   microphoneActive = false;
-  if (speechRecognition) {
-    speechRecognition.onend = null;
-    try {
-      speechRecognition.stop();
-    } catch (error) {
-      if (error.name !== "InvalidStateError") {
-        elements.microphoneStatus.textContent = `Erro ao parar a transcrição: ${error.message}`;
-      }
-    }
-    speechRecognition = null;
-  }
-
   microphoneStream?.getTracks().forEach((track) => track.stop());
   microphoneStream = null;
   audioAnalyser = null;
@@ -451,32 +269,6 @@ async function stopMicrophone() {
   elements.microphoneButton.textContent = "Iniciar microfone";
   elements.microphoneButton.classList.remove("is-active");
   elements.microphoneStatus.textContent = "Microfone desligado.";
-}
-
-function recordVocabularyMatches(text) {
-  const activeWords = new Map(vocabulary.map((word) => [normalizeWord(word), word]));
-  const words = text.match(/[\p{L}\p{N}]+/gu) || [];
-  const now = new Date();
-  const time = now.toLocaleTimeString(elements.languageSelect.value, {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-
-  words.forEach((word) => {
-    const match = activeWords.get(normalizeWord(word));
-    if (match) {
-      recognizedWords.unshift({ word: match, time });
-    }
-  });
-  recognizedWords = recognizedWords.slice(0, 12);
-  renderRecognizedWords();
-}
-
-function renderTranscript() {
-  const content = [...transcriptParts, interimTranscript.trim()].filter(Boolean).join("\n");
-  elements.transcript.textContent = content || "A transcrição aparecerá aqui quando falar.";
-  elements.transcript.classList.toggle("transcript-placeholder", !content);
-  elements.transcript.scrollTop = elements.transcript.scrollHeight;
 }
 
 function updateSensitivityLabel() {
@@ -563,7 +355,9 @@ function drawVisualizer(time) {
     const opacity = Math.min(0.92, particle.opacity + Math.max(0, depth) * 0.22 + audioLevel * 5);
 
     context.beginPath();
-    context.fillStyle = `rgba(164, 198, 202, ${opacity})`;
+    const hue = currentLedHue === null ? 190 : Math.round(currentLedHue * 360);
+    const saturation = currentLedHue === null ? 24 : 72;
+    context.fillStyle = `hsla(${hue}, ${saturation}%, 68%, ${opacity})`;
     context.arc(x, y, size, 0, Math.PI * 2);
     context.fill();
   }
@@ -576,46 +370,9 @@ elements.microphoneButton.addEventListener("click", () => {
   else void startMicrophone();
 });
 
-elements.languageSelect.addEventListener("change", () => {
-  if (speechRecognition && microphoneActive) {
-    speechRecognition.lang = elements.languageSelect.value;
-    try {
-      speechRecognition.stop();
-    } catch (error) {
-      if (error.name !== "InvalidStateError") {
-        elements.microphoneStatus.textContent = `Não foi possível alterar o idioma: ${error.message}`;
-      }
-    }
-  }
-});
-
 elements.serialButton.addEventListener("click", () => {
   if (serialPort) void disconnectArduino();
   else void connectArduino();
-});
-
-elements.addWordForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const word = elements.newWord.value.trim();
-  if (!word) {
-    elements.vocabularyMessage.textContent = "Escreva uma palavra antes de adicionar.";
-    return;
-  }
-
-  if (vocabulary.some((savedWord) => normalizeWord(savedWord) === normalizeWord(word))) {
-    elements.vocabularyMessage.textContent = "Essa palavra já está no vocabulário.";
-    return;
-  }
-
-  vocabulary.push(word);
-  elements.newWord.value = "";
-  saveVocabulary();
-  renderVocabulary();
-});
-
-elements.clearRecognized.addEventListener("click", () => {
-  recognizedWords = [];
-  renderRecognizedWords();
 });
 
 elements.sensitivity.addEventListener("input", updateSensitivityLabel);
@@ -623,9 +380,6 @@ elements.sensitivity.addEventListener("input", updateSensitivityLabel);
 canvasContext = elements.soundCanvas.getContext("2d");
 createParticles();
 resizeCanvas();
-renderVocabulary();
-renderRecognizedWords();
-renderTranscript();
 updateSensitivityLabel();
 window.addEventListener("resize", resizeCanvas);
 window.requestAnimationFrame(drawVisualizer);
