@@ -1,25 +1,26 @@
-# [Nome do projeto]
+# Pulso
 
 > [Uma frase que descreve o objeto: «Um objeto que ___ quando ___, para ___.»]
 
 ![Fotografia principal do protótipo](media/foto-principal.jpg)
 
-**Dupla:** [Nome 1] · [Nome 2]\
-**Turma:** [TJ / TL / TM]\
+**Dupla:** Ana Rita Queta · Mariia Novytska · Leonor Dias \
+**Turma:** [TL]\
 **Design de Inovação · Exercício Final de Computação Física · ESELx 2026/27**
 
 ---
 
 ## a) Conceito / Motivação
 
-[Porquê este objeto? Para quem? O que deve provocar em quem o usa? Descrever a intenção — um propósito (resolver, ajudar, informar) ou uma intenção artística/expressiva. 1 a 2 parágrafos.]
+O objeto «Pulso» transforma a presença física em uma experiência sensível e simbólica. Ao aproximar ou afastar uma pessoa do sensor, a distância é convertida numa escala cromática, de vermelho a verde, que torna visível aquilo que normalmente permanece no plano da proximidade e da relação entre corpos e espaço. O projeto destina-se a visitantes de uma exposição ou instalação interactiva e pretende provocar curiosidade, atenção ao gesto e consciência da própria posição no ambiente.
+
+Na interface web, o som ambiente faz pulsar e movimentar uma forma semelhante a um coração. Esta resposta pretende relacionar presença, voz e afecto num campo visual único: o utilizador não apenas observa o objeto, mas participa nele através da proximidade e do som. A instalação explora, assim, uma forma de comunicação não verbal, em que pequenas alterações físicas produzem mudanças de cor, ritmo e movimento.
 
 ## b) Referências
 
-[Referências conceptuais, artísticas e de design que sustentam o conceito. Para cada uma: link ou imagem + uma frase sobre o que se retira dela.]
+- **[Rafael Lozano-Hemmer, _Voice Array_ (2011), Subsculpture 13](https://www.lozano-hemmer.com/voice_array.php)** — Inspira-nos a relação entre som, luz e presença, e a ideia de que uma ação individual pode ganhar vida num espaço partilhado.
 
-- **[Autor / título da obra](https://link)** — [o que se retira desta referência]
-- **[Autor / título da obra](https://link)** — [o que se retira desta referência]
+- **[Kyung Yun Choi e Hiroshi Ishii, _The Stranger -........ -.-..- -. –...-_ (2023)](https://doi.org/10.1145/3563703.3596648)** — Esta instalação transforma a voz em código e cria uma resposta aparentemente enigmática ao discurso do participante. Relaciona-se com «Pulso» na forma como altera a perceção do próprio gesto e transforma uma ação corporal ou vocal numa presença visual, que parece responder ao utilizador.
 
 ![Referência visual](media/referencia-01.jpg)
 
