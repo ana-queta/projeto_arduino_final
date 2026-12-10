@@ -12,17 +12,17 @@
 
 ## a) Conceito / Motivação
 
-O objeto «Pulso» transforma a presença física em uma experiência sensível e simbólica. Ao aproximar ou afastar uma pessoa do sensor, a distância é convertida numa escala cromática, de vermelho a verde, que torna visível aquilo que normalmente permanece no plano da proximidade e da relação entre corpos e espaço. O projeto destina-se a visitantes de uma exposição ou instalação interactiva e pretende provocar curiosidade, atenção ao gesto e consciência da própria posição no ambiente.
+O objeto "Pulso" transforma a presença física em uma experiência sensível e simbólica. Ao aproximar ou afastar uma pessoa do sensor, a distância é convertida numa escala cromática, de vermelho a verde, que torna visível aquilo que normalmente permanece no plano da proximidade e da relação entre corpos e espaço. O projeto destina-se a visitantes de uma exposição ou instalação interactiva e pretende provocar curiosidade, atenção ao gesto e consciência da própria posição no ambiente.
 
-Na interface web, o som ambiente faz pulsar e movimentar uma forma semelhante a um coração. Esta resposta pretende relacionar presença, voz e afecto num campo visual único: o utilizador não apenas observa o objeto, mas participa nele através da proximidade e do som. A instalação explora, assim, uma forma de comunicação não verbal, em que pequenas alterações físicas produzem mudanças de cor, ritmo e movimento.
+Na interface web, o som ambiente faz pulsar e movimentar um coração composto por partículas de caracteres ASCII, que se deslocam e variam de dimensão com o som. A composição tipográfica dá forma visual à voz e relaciona presença e afecto num campo único: o utilizador não apenas observa o objeto, mas participa nele através da proximidade e do som. A instalação explora, assim, uma forma de comunicação não verbal, em que pequenas alterações físicas produzem mudanças de cor, ritmo e movimento.
 
 ## b) Referências
 
 - **[Rafael Lozano-Hemmer, _Voice Array_ (2011), Subsculpture 13](https://www.lozano-hemmer.com/voice_array.php)** — Inspira-nos a relação entre som, luz e presença, e a ideia de que uma ação individual pode ganhar vida num espaço partilhado.
 
 - **[Kyung Yun Choi e Hiroshi Ishii, _The Stranger -........ -.-..- -. –...-_ (2023)](https://doi.org/10.1145/3563703.3596648)** — altera a perceção do próprio gesto e transforma uma ação física ou vocal numa presença visual que parece responder ao utilizador.
-
-![Referência visual](media/referencia-01.jpg)
+![](media/ref1.jpg)
+![](media/ref2.jpg)
 
 ## c) Inputs / Outputs
 
