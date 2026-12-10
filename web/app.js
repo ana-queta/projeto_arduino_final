@@ -401,8 +401,10 @@ function drawVisualizer(time) {
     return;
   }
 
-  context.fillStyle = "rgba(3, 4, 5, 0.065)";
+  context.globalCompositeOperation = "destination-out";
+  context.fillStyle = "rgba(0, 0, 0, 0.065)";
   context.fillRect(0, 0, canvasWidth, canvasHeight);
+  context.globalCompositeOperation = "source-over";
   const centerX = canvasWidth * 0.5;
   const centerY = canvasHeight * 0.52;
   const heartSize = Math.min(canvasWidth, canvasHeight) * (1 + Math.min(audioLevel * 0.4, 0.02));

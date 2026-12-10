@@ -20,7 +20,7 @@ Na interface web, o som ambiente faz pulsar e movimentar uma forma semelhante a 
 
 - **[Rafael Lozano-Hemmer, _Voice Array_ (2011), Subsculpture 13](https://www.lozano-hemmer.com/voice_array.php)** — Inspira-nos a relação entre som, luz e presença, e a ideia de que uma ação individual pode ganhar vida num espaço partilhado.
 
-- **[Kyung Yun Choi e Hiroshi Ishii, _The Stranger -........ -.-..- -. –...-_ (2023)](https://doi.org/10.1145/3563703.3596648)** — Esta instalação transforma a voz em código e cria uma resposta aparentemente enigmática ao discurso do participante. Relaciona-se com «Pulso» na forma como altera a perceção do próprio gesto e transforma uma ação corporal ou vocal numa presença visual, que parece responder ao utilizador.
+- **[Kyung Yun Choi e Hiroshi Ishii, _The Stranger -........ -.-..- -. –...-_ (2023)](https://doi.org/10.1145/3563703.3596648)** — altera a perceção do próprio gesto e transforma uma ação física ou vocal numa presença visual que parece responder ao utilizador.
 
 ![Referência visual](media/referencia-01.jpg)
 
