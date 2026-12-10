@@ -30,30 +30,28 @@ Na interface web, o som ambiente faz pulsar e movimentar um coração composto p
 
 | Componente | Quantidade | Função no projeto | Input / Output |
 |------------|-----------:|-------------------|----------------|
-| Arduino UNO | 1 | Microcontrolador (MCU) | — |
-| [ex.: LDR + resistência 10 kΩ] | [1] | [o que sente] | Input |
-| [ex.: LED + resistência 220 Ω] | [1] | [o que faz] | Output |
-| [ex.: breadboard, fios, cabo USB] | [—] | [ligações e alimentação] | — |
+| Arduino UNO | 1 | Lê a distância, controla os LEDs e comunica com o computador por série | Input / Output |
+| Grove Base Shield | 1 | Liga o sensor e o módulo RGB ao Arduino | — |
+| Grove Ultrasonic Ranger | 1 | Mede a distância da pessoa ao objeto | Input |
+| Grove Chainable RGB LED | 1 módulo (5 LEDs) | Representa a distância através da cor | Output |
+| Computador com microfone | 1 | Capta o som para animar o coração ASCII na interface web | Input (web) |
+| Cabo USB e cabos Grove | 1 conjunto | Alimentação, comunicação série e ligações entre componentes | — |
 
 ### Ligação ao computador (se existir)
 
-[Apagar esta secção se o projeto não usar o computador.]
 
 | Sentido | O que circula pela porta série | Exemplo |
 |---------|--------------------------------|---------|
-| Computador → Arduino (input) | [ex.: tecla premida, volume do microfone, dados da webcam] | [o que provoca no objeto] |
-| Arduino → Computador (output) | [ex.: valor do sensor enviado com `Serial.println()`] | [o que aparece no ecrã / projetor / som] |
+| Arduino → Computador | Distância em centímetros e matiz (`hue`), a 9600 baud; envia `No echo` quando não há leitura. | `Distance: 12 cm, hue: 0.3571` — a interface web usa estes valores para atualizar a cor. |
 
-- **Sketch p5.js:** [link para o repositório]
-- **GitHub Pages:** [link para a página]
+- **Sketch p5.js:** [[link para o repositório](https://github.com/ana-queta/projeto_arduino_final)]
+- **GitHub Pages:** [URL da página]()
 
 ### Interface web
 
-A interface em [`web/index.html`](web/index.html) mostra a amplitude do microfone,
-a amplitude do som e as medições recebidas do Arduino. Abra-a com a extensão Live Server
-do VS Code em `localhost`; use Chrome ou Edge para ligar à porta série. Feche o
-Serial Monitor antes de ligar o navegador. O Arduino mantém a relação distância-cor
-do RGB; o microfone controla apenas a visualização de amplitude na página.
+A interface em [`web/index.html`](web/index.html) cria um coração de partículas ASCII que se deslocam e variam de tamanho conforme a amplitude captada pelo microfone. O áudio é analisado localmente no navegador e não é enviado ao Arduino. Quando ligado, o Arduino envia pela Web Serial, a 9600 baud, as medições de distância e `hue`, que determinam a cor dos LEDs RGB e da visualização na página.
+
+Aceda à interface através do link GitHub Pages acima. Para usar o microfone e a porta série, utilize Chrome ou Edge e autorize as permissões solicitadas. Feche o Serial Monitor antes de ligar o navegador, porque ambos não podem usar a porta série ao mesmo tempo.
 
 ## Esquema do circuito
 
@@ -63,9 +61,9 @@ do RGB; o microfone controla apenas a visualização de amplitude na página.
 
 | Pino do Arduino | Ligado a |
 |-----------------|----------|
-| D8 | Grove Ultrasonic Ranger ligado à porta D8 do Grove Base Shield |
-| D5 / D6 | Grove Chainable RGB LED (clock D5, data D6) ligado à porta D5 |
-| 5V / GND | Alimentação do Grove Base Shield e massa comum com o LED |
+| D8 | Sinal de trigger/eco do Grove Ultrasonic Ranger, ligado à porta D8 do Grove Base Shield |
+| D5 (clock) / D6 (data) | Grove Chainable RGB LED com 5 LEDs, ligado à porta D5 do Grove Base Shield |
+| 5V / GND | Alimentação do Grove Base Shield e massa comum (GND) do circuito |
 
 O sketch lê a distância continuamente e muda a cor do RGB: vermelho a 2 cm,
 verde a 30 cm ou mais, com transição gradual entre os dois. Sem eco, os LEDs
@@ -75,23 +73,33 @@ apagam-se.
 
 ### Como funciona
 
-[Explicar a lógica: o que acontece no `setup()` (uma vez) e a cada volta do `loop()`. Pode ser texto, fluxograma ou pseudocódigo.]
+No `setup()`, o Arduino inicia a comunicação série a 9600 baud. Em cada ciclo do `loop()`, envia um pulso pelo pino D8 e mede o tempo de retorno do eco, com um limite de 30 ms. Se não receber eco, apaga os cinco LEDs e envia `No echo` pela porta série. Caso contrário, converte o tempo em distância, calcula uma cor entre vermelho (2 cm ou menos) e verde (30 cm ou mais), aplica-a aos LEDs e envia a distância e o valor `hue` para o computador. Depois espera 60 ms e repete o ciclo.
 
 ```text
-SE [condição, ex.: valor do sensor < limiar]
-ENTÃO [ação, ex.: liga o LED]
-SENÃO [ação, ex.: desliga o LED]
+INICIAR comunicação série a 9600 baud
+REPETIR
+  ENVIAR pulso ultrassónico pelo pino D8 e medir o eco (máx. 30 ms)
+  SE não houver eco
+    APAGAR os 5 LEDs e enviar "No echo"
+  SENÃO
+    CONVERTER o tempo do eco em distância
+    MAPEAR a distância para uma cor entre vermelho (≤ 2 cm) e verde (≥ 30 cm)
+    APLICAR a cor aos LEDs e enviar distância e hue pela porta série
+  ESPERAR 60 ms
 ```
 
 ### Calibração
 
-[Valores lidos no Serial Monitor e limiares escolhidos.]
+O sketch calcula a distância através do tempo do eco (`echoTime / 58`) e usa os limites definidos no código para mapear a cor; estes valores são parâmetros do projeto, não medições de uma calibração experimental.
 
-| Situação | Valor lido |
-|----------|-----------:|
-| [ex.: luz ambiente] | [ ] |
-| [ex.: sensor tapado] | [ ] |
-| **Limiar escolhido** | **[ ]** |
+| Situação | Distância lida | Resposta |
+|----------|---------------:|----------|
+| Muito próximo | 2 cm ou menos | Vermelho |
+| Intervalo de transição | Entre 2 cm e 30 cm | Transição gradual de vermelho para verde |
+| Afastado | 30 cm ou mais | Verde |
+| Sem eco | Sem leitura válida | LEDs apagados |
+
+**Limites definidos no código:** 2 cm (vermelho) e 30 cm (verde).
 
 ### Código
 
@@ -116,12 +124,12 @@ O código está em [`src/main.cpp`](src/main.cpp) (projeto PlatformIO) e está c
 
 [Dificuldades, iterações e decisões: o que não funcionou à primeira, o que mudou e porquê. Possível articulação com o projeto (com)FORMA.]
 
-- **Iteração 1:** [ ]
+- **Iteração 1:** [Começámos a trabalhar com uma ideia diferente, mas com o mesmo conceito. Queríamos implementar um tradutor de voz para código Morse, mas, após algumas experiências e tentativas, não funcionou como queríamos. A tradução era demasiado lenta para a fala humana e não funcionava bem visualmente. Por isso, tivemos uma nova ideia após discutirmos em grupo.]
 - **Iteração 2:** [ ]
 
 ## Uso de IA
 
-[Que ferramentas de IA foram usadas (ChatGPT, Claude, Copilot…) e para quê. Indicar que partes do código ou do texto foram geradas ou assistidas. Se não foi usada, escrever «Não foi usada IA».]
+No nosso grupo, utilizámos o Copilot e o Gemini como apoio para desenvolver as nossas ideias, esclarecer dúvidas e aprender ao longo do projeto. Revimos e alterámos as sugestões sempre que necessário.
 
 ---
 
