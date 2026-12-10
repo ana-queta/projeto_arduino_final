@@ -1,11 +1,11 @@
 # Pulso
 
-> [Uma frase que descreve o objeto: «Um objeto que ___ quando ___, para ___.»]
+> Um objeto que muda de cor quando alguém se aproxima e pulsa com o som, para tornar a presença e a voz visível.
 
 ![Fotografia principal do protótipo](media/foto-principal.jpg)
 
 **Dupla:** Ana Rita Queta · Mariia Novytska · Leonor Dias \
-**Turma:** [TL]\
+**Turma:** TL\
 **Design de Inovação · Exercício Final de Computação Física · ESELx 2026/27**
 
 ---
@@ -18,9 +18,10 @@ Na interface web, o som ambiente faz pulsar e movimentar um coração composto p
 
 ## b) Referências
 
-- **[Rafael Lozano-Hemmer, _Voice Array_ (2011), Subsculpture 13](https://www.lozano-hemmer.com/voice_array.php)** — Inspira-nos a relação entre som, luz e presença, e a ideia de que uma ação individual pode ganhar vida num espaço partilhado.
+- **[Rafael Lozano-Hemmer, _Voice Array_ (2011), Subsculpture 13](https://www.lozano-hemmer.com/voice_array.php)** - Inspira-nos a relação entre som, luz e presença, e a ideia de que uma ação individual pode ganhar vida num espaço partilhado.
 
-- **[Kyung Yun Choi e Hiroshi Ishii, _The Stranger -........ -.-..- -. –...-_ (2023)](https://doi.org/10.1145/3563703.3596648)** — altera a perceção do próprio gesto e transforma uma ação física ou vocal numa presença visual que parece responder ao utilizador.
+- **[Kyung Yun Choi e Hiroshi Ishii, _The Stranger -........ -.-..- -. –...-_ (2023)](https://doi.org/10.1145/3563703.3596648)** - altera a perceção do próprio gesto e transforma uma ação física ou vocal numa presença visual que parece responder ao utilizador.
+
 ![](media/ref1.jpg)
 ![](media/ref2.jpg)
 
@@ -44,7 +45,7 @@ Na interface web, o som ambiente faz pulsar e movimentar um coração composto p
 |---------|--------------------------------|---------|
 | Arduino → Computador | Distância em centímetros e matiz (`hue`), a 9600 baud; envia `No echo` quando não há leitura. | `Distance: 12 cm, hue: 0.3571` — a interface web usa estes valores para atualizar a cor. |
 
-- **Sketch p5.js:** [[link para o repositório](https://github.com/ana-queta/projeto_arduino_final)]
+- **Sketch p5.js:** [link para o repositório](https://github.com/ana-queta/projeto_arduino_final)
 - **GitHub Pages:** [URL da página]()
 
 ### Interface web
@@ -107,10 +108,9 @@ O código está em [`src/main.cpp`](src/main.cpp) (projeto PlatformIO) e está c
 
 ## e) Referências técnicas
 
-[Outros projetos e soluções semelhantes, tutoriais e documentação usados. Para cada um: link + o que foi aproveitado.]
-
-- **[Título do tutorial / projeto](https://link)** — [o que foi aproveitado: circuito, parte do código, biblioteca…]
-- **[Título do tutorial / projeto](https://link)** — [o que foi aproveitado]
+- **[Grove Ultrasonic Ranger — Seeed Studio](https://wiki.seeedstudio.com/Grove-Ultrasonic_Ranger/)** — Documenta o sinal único de trigger/eco e como calcular a distância a partir da duração do eco,aplicámos este princípio à leitura no pino D8.
+- **[Grove Chainable RGB LED — Seeed Studio](https://wiki.seeedstudio.com/Grove-Chainable_RGB_LED/)** — usámos essa ligação nos pinos D6 e D5.
+- **[Grove Chainable RGB LED library — Seeed Studio](https://github.com/Seeed-Studio/Grove_Chainable_RGB_LED)** — Biblioteca Arduino incluída no projeto pelo PlatformIO; usamos `ChainableLED` e `setColorHSB()` para controlar os cinco LEDs.
 
 ## Registo do protótipo
 
@@ -122,9 +122,9 @@ O código está em [`src/main.cpp`](src/main.cpp) (projeto PlatformIO) e está c
 
 ## Processo
 
-[Dificuldades, iterações e decisões: o que não funcionou à primeira, o que mudou e porquê. Possível articulação com o projeto (com)FORMA.]
+Dificuldades, iterações e decisões: o que não funcionou à primeira, o que mudou e porquê.
 
-- **Iteração 1:** [Começámos a trabalhar com uma ideia diferente, mas com o mesmo conceito. Queríamos implementar um tradutor de voz para código Morse, mas, após algumas experiências e tentativas, não funcionou como queríamos. A tradução era demasiado lenta para a fala humana e não funcionava bem visualmente. Por isso, tivemos uma nova ideia após discutirmos em grupo.]
+- **Iteração 1:** Começámos a trabalhar com uma ideia diferente, mas com o mesmo conceito. Queríamos implementar um tradutor de voz para código Morse, mas, após algumas experiências e tentativas, não funcionou como queríamos. A tradução era demasiado lenta para a fala humana e não funcionava bem visualmente. Por isso, tivemos uma nova ideia após discutirmos em grupo.
 - **Iteração 2:** [ ]
 
 ## Uso de IA
