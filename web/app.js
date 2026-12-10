@@ -1,5 +1,6 @@
 const DISTANCE_MIN_CM = 2;
 const DISTANCE_MAX_CM = 30;
+const ASCII_GLYPHS = "01/\\|.:*+-";
 
 const elements = {
   microphoneButton: document.getElementById("microphoneButton"),
@@ -410,7 +411,12 @@ function drawVisualizer(time) {
   const heartSize = Math.min(canvasWidth, canvasHeight) * (1 + Math.min(audioLevel * 0.4, 0.02));
   const heartWidth = heartSize * 1.05;
   const heartHeight = heartSize * 0.94;
+  const hue = currentLedHue === null ? 190 : Math.round(currentLedHue * 360);
+  const saturation = currentLedHue === null ? 24 : 100;
+  const lightness = currentLedHue === null ? 68 : 50;
 
+  context.textAlign = "center";
+  context.textBaseline = "middle";
   for (const particle of particles) {
     const flow = time * 0.00055 + particle.phase;
     const driftX = (
@@ -424,16 +430,12 @@ function drawVisualizer(time) {
     const x = centerX + (particle.x - 0.5 + driftX) * heartWidth;
     const y = centerY + (particle.y - 0.5 + driftY) * heartHeight;
     const pulse = 1 + Math.max(0, audioLevel) * 3 * Math.sin(time * 0.003 + particle.phase);
-    const size = Math.max(0.35, particle.size * pulse);
+    const size = Math.max(8, particle.size * 5.2) * pulse;
     const opacity = Math.min(0.68, particle.opacity * 0.75 + audioLevel * 2.5);
-
-    context.beginPath();
-    const hue = currentLedHue === null ? 190 : Math.round(currentLedHue * 360);
-    const saturation = currentLedHue === null ? 24 : 100;
-    const lightness = currentLedHue === null ? 68 : 50;
+    const glyphIndex = Math.floor((particle.phase / (Math.PI * 2)) * ASCII_GLYPHS.length);
+    context.font = `${size.toFixed(1)}px monospace`;
     context.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${opacity})`;
-    context.arc(x, y, size, 0, Math.PI * 2);
-    context.fill();
+    context.fillText(ASCII_GLYPHS[glyphIndex], x, y);
   }
 
   window.requestAnimationFrame(drawVisualizer);
